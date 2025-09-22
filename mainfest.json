@@ -1,0 +1,16 @@
+{
+  "name": "World Explorer — Animated Country Search",
+  "short_name": "World Explorer",
+  "start_url": "./?source=pwa",
+  "display": "standalone",
+  "background_color": "#141b2d",
+  "theme_color": "#141b2d",
+  "description": "Explore countries with modern animations, themes, offline support, autosuggest, and beautiful data cards.",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='192' height='192'><rect width='100%' height='100%' fill='%23141b2d'/><text x='50%' y='55%' font-size='96' text-anchor='middle' fill='%23ffffff'>🌍</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

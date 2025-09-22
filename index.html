@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>World Explorer — Animated Country Search</title>
+
+  <meta name="description" content="Explore countries with modern animations, themes, offline support, autosuggest, and beautiful data cards." />
+  <link rel="canonical" href="./" />
+
+  <meta property="og:title" content="World Explorer — Animated Country Search" />
+  <meta property="og:description" content="Explore countries with modern animations, themes, offline support, autosuggest, and beautiful data cards." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <meta name="theme-color" content="#141b2d" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-gradient" aria-hidden="true"></div>
+  <div class="bg-noise" aria-hidden="true"></div>
+  <svg class="bg-blobs" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <filter id="goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="18" result="blur"></feGaussianBlur>
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0
+                                                      0 1 0 0 0
+                                                      0 0 1 0 0
+                                                      0 0 0 18 -7" result="goo"></feColorMatrix>
+        <feBlend in="SourceGraphic" in2="goo"></feBlend>
+      </filter>
+    </defs>
+    <g filter="url(#goo)">
+      <circle class="blob blob-1" cx="150" cy="110" r="110"></circle>
+      <circle class="blob blob-2" cx="600" cy="120" r="90"></circle>
+      <circle class="blob blob-3" cx="450" cy="460" r="130"></circle>
+    </g>
+  </svg>
+
+  <header class="app-header" role="banner">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🌍</span>
+      <h1>World Explorer</h1>
+    </div>
+
+    <div class="controls">
+      <div class="theme-picker">
+        <label for="theme">Theme</label>
+        <select id="theme" aria-label="Theme switcher">
+          <option value="aurora">Aurora</option>
+          <option value="sunset">Sunset</option>
+          <option value="ocean">Ocean</option>
+          <option value="neon">Neon</option>
+          <option value="mono">Mono</option>
+        </select>
+      </div>
+
+      <div class="mode-toggle">
+        <input type="checkbox" id="mode" aria-label="Toggle light mode" />
+        <label for="mode" class="toggle">
+          <span class="sun" aria-hidden="true">☀️</span>
+          <span class="moon" aria-hidden="true">🌙</span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="search-panel" aria-labelledby="searchTitle">
+      <h2 id="searchTitle" class="visually-hidden">Search countries</h2>
+      <div class="search-box">
+        <div class="search-input-wrap">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search countries (e.g., India, Japan, Brazil)"
+            autocomplete="off"
+            aria-autocomplete="list"
+            aria-controls="suggestList"
+            aria-expanded="false"
+            aria-label="Country search"
+          />
+          <ul id="suggestList" class="suggest-list" role="listbox" aria-label="Suggestions"></ul>
+        </div>
+        <button id="searchBtn" class="btn-primary" aria-label="Search">Search</button>
+        <button id="clearBtn" class="btn-secondary" aria-label="Clear search">Clear</button>
+      </div>
+      <div class="actions-row">
+        <button id="randomBtn" class="chip" aria-label="Surprise me">🎲 Surprise</button>
+        <button id="favoritesBtn" class="chip" aria-label="Show favorites">⭐ Favorites</button>
+        <button id="shareBtn" class="chip" aria-label="Share current view">🔗 Share</button>
+      </div>
+      <div class="hint">Tip: Use commas for multiple names. Press Enter to search. Arrow keys navigate suggestions.</div>
+    </section>
+
+    <section id="stats" class="stats" aria-label="Summary statistics">
+      <div class="stat-card">
+        <div class="stat-number" id="statCount">0</div>
+        <div class="stat-label">Countries shown</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="statPopulation">—</div>
+        <div class="stat-label">Total population</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="statRegions">—</div>
+        <div class="stat-label">Regions covered</div>
+      </div>
+    </section>
+
+    <section id="results" class="results-grid" aria-live="polite" aria-busy="false"></section>
+    <div id="emptyState" class="empty-state hidden" role="status">
+      <div class="empty-art">🔎</div>
+      <p>No countries yet. Search something beautiful.</p>
+    </div>
+
+    <dialog id="detailDialog" class="detail-dialog" aria-label="Country details">
+      <div class="detail-header">
+        <h3 id="detailTitle"></h3>
+        <button id="detailClose" class="icon-btn" aria-label="Close">✖️</button>
+      </div>
+      <div id="detailBody" class="detail-body"></div>
+    </dialog>
+  </main>
+
+  <footer class="app-footer">
+    <p>Built with love and lots of animations. <span aria-hidden="true">✨</span></p>
+  </footer>
+
+  <template id="countryCardTemplate">
+    <article class="country-card" tabindex="0" role="article" aria-label="Country card">
+      <div class="card-bg" aria-hidden="true"></div>
+      <div class="card-content">
+        <div class="flag-wrap">
+          <img class="flag" alt="" loading="lazy" decoding="async" />
+        </div>
+        <div class="info">
+          <div class="row1">
+            <h3 class="name"></h3>
+            <div class="actions">
+              <button class="icon-btn fav-btn" title="Add to favorites" aria-label="Add to favorites">⭐</button>
+              <button class="icon-btn more-btn" title="More details" aria-label="More details">ℹ️</button>
+            </div>
+          </div>
+          <div class="meta">
+            <div class="meta-item">
+              <span class="meta-label">Capital</span>
+              <span class="meta-value capital"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Region</span>
+              <span class="meta-value region"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Population</span>
+              <span class="meta-value population"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Languages</span>
+              <span class="meta-value languages"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Currency</span>
+              <span class="meta-value currency"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="skeletonTemplate">
+    <div class="card-skeleton">
+      <div class="sk-flag"></div>
+      <div class="sk-line sk-title"></div>
+      <div class="sk-line"></div>
+      <div class="sk-line"></div>
+      <div class="sk-line"></div>
+    </div>
+  </template>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
